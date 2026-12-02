@@ -15,6 +15,22 @@
 
 </div>
 
+> [!TIP]
+> **No install needed: use the hosted server at `https://jsonresume.org/mcp`.**
+> It works with Claude, ChatGPT, Cursor, Gemini CLI, VS Code, Codex and any
+> MCP client over Streamable HTTP. You sign in to jsonresume.org and choose
+> Allow (or send an API key from Settings → API keys), with no GitHub or OpenAI
+> keys to manage. Your agent can read and rewrite your resume, check it, export
+> it as a PDF or Word document, change its theme and find jobs that fit. When
+> your page reads from a gist, its saves go straight to that gist. Setup for
+> each client: https://jsonresume.org/mcp
+>
+> ```sh
+> claude mcp add --transport http jsonresume https://jsonresume.org/mcp
+> ```
+>
+> This package, a local stdio server, still works as described below.
+
 ## What is JSON Resume MCP Server?
 
 This is a [Model Context Protocol (MCP)](https://modelcontextprotocol.ai) server that enhances AI assistants with the ability to update your [JSON Resume](https://jsonresume.org) by analyzing your coding projects. The MCP server provides tools that allow AI assistants like those in [Windsurf](https://www.windsurf.io/) or [Cursor](https://cursor.sh/) to:
