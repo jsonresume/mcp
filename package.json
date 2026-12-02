@@ -12,7 +12,7 @@
     "dev": "tsx index.ts",
     "start": "node dist/index.cjs",
     "start:stdio": "node dist/index.cjs stdio",
-    "start:http": "node dist/index.cjs",
+    "start:http": "node dist/index.cjs http",
     "prepublishOnly": "npm run build",
     "test:openai": "tsx tests/check-openai.ts",
     "test:mock": "tsx tests/debug-mock.ts",

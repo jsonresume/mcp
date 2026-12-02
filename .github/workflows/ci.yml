@@ -38,3 +38,23 @@ jobs:
             exit 1
           }
           echo "Smoke test passed: server exits gracefully asking for GITHUB_TOKEN"
+
+      - name: Smoke test (no arguments means stdio, nothing on stdout)
+        run: |
+          set +e
+          stdout="$(env -u GITHUB_TOKEN -u OPENAI_API_KEY -u GITHUB_USERNAME node dist/index.cjs 2>/tmp/stderr)"
+          code=$?
+          cat /tmp/stderr
+          if [ "$code" -eq 0 ]; then
+            echo "Expected the stdio server to exit asking for GITHUB_TOKEN"
+            exit 1
+          fi
+          grep -q "GITHUB_TOKEN environment variable is required" /tmp/stderr || {
+            echo "Expected the GITHUB_TOKEN message on stderr"
+            exit 1
+          }
+          if [ -n "$stdout" ]; then
+            echo "stdout must stay empty for the protocol, got: $stdout"
+            exit 1
+          fi
+          echo "Smoke test passed: stdio by default, logs on stderr"
