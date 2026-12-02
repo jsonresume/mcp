@@ -31,26 +31,26 @@ export class ResumeEnhancer {
     githubUsername: string
   ): Promise<EnhancementResult> {
     try {
-      console.log('Starting resume enhancement with codebase details:', JSON.stringify({
+      console.error('Starting resume enhancement with codebase details:', JSON.stringify({
         repoName: codebaseAnalysis.repoName,
         languages: Object.keys(codebaseAnalysis.languages),
         technologies: codebaseAnalysis.technologies
       }));
       
       // Get resume updates from OpenAI
-      console.log('Calling OpenAI to generate resume enhancement...');
+      console.error('Calling OpenAI to generate resume enhancement...');
       const update = await this.openAIService.generateResumeEnhancement(codebaseAnalysis);
-      console.log('Received resume updates from OpenAI');
+      console.error('Received resume updates from OpenAI');
       
       // Apply the updates to the resume
-      console.log('Enhancing resume with new data...');
+      console.error('Enhancing resume with new data...');
       const updatedResume = await this.openAIService.enhanceResume(resume, update);
-      console.log('Resume enhanced successfully');
+      console.error('Resume enhanced successfully');
       
       // Generate a summary of the changes
-      console.log('Generating update summary...');
+      console.error('Generating update summary...');
       const summary = await this.openAIService.generateUpdateSummary(update.changes);
-      console.log('Summary generated');
+      console.error('Summary generated');
       
       // Create user message
       const userMessage = this.createUserMessage(githubUsername, update.changes);
@@ -68,7 +68,7 @@ export class ResumeEnhancer {
         resumeLink: `https://registry.jsonresume.org/${githubUsername}`
       };
     } catch (error) {
-      console.log('Error enhancing resume with current project:', error);
+      console.error('Error enhancing resume with current project:', error);
       throw error;
     }
   }

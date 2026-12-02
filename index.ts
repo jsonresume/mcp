@@ -62,9 +62,9 @@ try {
   codebaseAnalyzer = new CodebaseAnalyzer(process.cwd());
   resumeEnhancer = new ResumeEnhancer(openaiService);
   
-  console.log("Services initialized successfully");
+  console.error("Services initialized successfully");
 } catch (error) {
-  console.log("Error initializing services:", error);
+  console.error("Error initializing services:", error);
   process.exit(1);
 }
 
@@ -82,7 +82,7 @@ function doHello(name: string) {
 
 async function analyzeCodebase(directory?: string) {
   try {
-    console.log("Starting codebase analysis...");
+    console.error("Starting codebase analysis...");
     
     // Create a new analyzer for the specified directory
     const analyzer = directory ? new CodebaseAnalyzer(directory) : codebaseAnalyzer;
@@ -90,7 +90,7 @@ async function analyzeCodebase(directory?: string) {
     // Analyze the codebase
     const analysis = await analyzer.analyze();
     
-    console.log("Codebase analysis completed");
+    console.error("Codebase analysis completed");
     
     return {
       message: "Codebase analysis completed successfully",
@@ -98,14 +98,14 @@ async function analyzeCodebase(directory?: string) {
       summary: analysis.summary
     };
   } catch (error) {
-    console.log("Error analyzing codebase:", error);
+    console.error("Error analyzing codebase:", error);
     throw error;
   }
 }
 
 async function checkResume() {
   try {
-    console.log("Checking for existing resume...");
+    console.error("Checking for existing resume...");
     
     // Fetch the user's resume from GitHub gists
     const resume = await githubService.getResumeFromGists();
@@ -128,36 +128,36 @@ async function checkResume() {
       resume: cleanResume
     };
   } catch (error) {
-    console.log("Error checking resume:", error);
+    console.error("Error checking resume:", error);
     throw error;
   }
 }
 
 async function enhanceResumeWithProject(directory?: string) {
   try {
-    console.log("Starting resume enhancement with current project...");
+    console.error("Starting resume enhancement with current project...");
     
     // Step 1: Fetch the user's resume from GitHub gists
-    console.log("Fetching resume from GitHub gists...");
+    console.error("Fetching resume from GitHub gists...");
     let resume = await githubService.getResumeFromGists();
     
     if (!resume) {
       // If no resume exists, create a sample one
-      console.log("No resume found, creating a sample resume...");
+      console.error("No resume found, creating a sample resume...");
       const userProfile = await githubService.getUserProfile();
       resume = await githubService.createSampleResume();
-      console.log("Sample resume created successfully");
+      console.error("Sample resume created successfully");
     } else {
-      console.log("Existing resume found");
+      console.error("Existing resume found");
     }
     
     // Step 2: Analyze the current codebase
-    console.log("Analyzing current project...");
+    console.error("Analyzing current project...");
     const analyzer = directory ? new CodebaseAnalyzer(directory) : codebaseAnalyzer;
     const codebaseAnalysis = await analyzer.analyze();
     
     // Step 3: Enhance the resume with the current project
-    console.log("Enhancing resume with current project...");
+    console.error("Enhancing resume with current project...");
     const { updatedResume, changes, summary, userMessage, resumeLink } = await resumeEnhancer.enhanceWithCurrentProject(
       resume,
       codebaseAnalysis,
@@ -165,7 +165,7 @@ async function enhanceResumeWithProject(directory?: string) {
     );
     
     // Step 4: Update the resume on GitHub
-    console.log("Updating resume on GitHub...");
+    console.error("Updating resume on GitHub...");
     const finalResume = await githubService.updateResume(updatedResume);
     
     return {
@@ -178,14 +178,14 @@ async function enhanceResumeWithProject(directory?: string) {
       warning: "⚠️ Note: Automatic resume updates might have modified your resume in ways that don't match your preferences. You can revert to a previous version through your GitHub Gist revision history if needed."
     };
   } catch (error) {
-    console.log("Error enhancing resume with project:", error);
+    console.error("Error enhancing resume with project:", error);
     throw error;
   }
 }
 
 server.setRequestHandler(CallToolRequestSchema, async (request) => {
   try {
-    console.log(`[MCP] Tool call: ${request.params.name}`, request.params.arguments);
+    console.error(`[MCP] Tool call: ${request.params.name}`, request.params.arguments);
     
     // Validate the tool name
     if (!tools.some(tool => tool.name === request.params.name)) {
@@ -263,7 +263,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
 });
 
 server.onerror = (error: any) => {
-  console.log(error);
+  console.error(error);
 };
 
 process.on("SIGINT", async () => {
@@ -274,7 +274,7 @@ process.on("SIGINT", async () => {
 async function runStdioServer() {
   const transport = new StdioServerTransport();
   await server.connect(transport);
-  console.log("JsonResume MCP Server running on stdio");
+  console.error("JsonResume MCP Server running on stdio");
 }
 
 async function runHttpServer() {
@@ -302,7 +302,7 @@ async function runHttpServer() {
 
     try {
       const body = await c.req.json();
-      console.log(`[MCP] Received message for session ${sessionId}:`, body);
+      console.error(`[MCP] Received message for session ${sessionId}:`, body);
       
       // Find the transport for this session and handle the message
       const transport = activeTransports.get(sessionId);
@@ -312,7 +312,7 @@ async function runHttpServer() {
       
       // Special handling for initialize message
       if (body.method === 'initialize') {
-        console.log(`[MCP] Handling initialize message for session ${sessionId}`);
+        console.error(`[MCP] Handling initialize message for session ${sessionId}`);
         // Send initialize response directly via SSE
         const response = {
           jsonrpc: "2.0",
@@ -331,7 +331,7 @@ async function runHttpServer() {
         };
         
         // Let's directly use the controller we stored when setting up the SSE connection
-        console.log(`[MCP] Sending initialize response to session ${sessionId}`);
+        console.error(`[MCP] Sending initialize response to session ${sessionId}`);
         
         // Store controllers along with transports
         const sseData = `data: ${JSON.stringify(response)}\n\n`;
@@ -342,7 +342,7 @@ async function runHttpServer() {
         if (res && typeof res.write === 'function') {
           try {
             res.write(sseData);
-            console.log(`[MCP] Successfully wrote initialize response to stream`);
+            console.error(`[MCP] Successfully wrote initialize response to stream`);
           } catch (error) {
             console.error(`[MCP] Error writing to stream:`, error);
           }
@@ -376,22 +376,22 @@ async function runHttpServer() {
       _data: [] as string[],
       headersSent: false,
       writeHead: function(statusCode: number, headers?: Record<string, string>) {
-        console.log(`[Adapter] writeHead called with status ${statusCode}`);
+        console.error(`[Adapter] writeHead called with status ${statusCode}`);
         this.headersSent = true;
         return this;
       },
       write: function(chunk: string) {
-        console.log(`[Adapter] write called with chunk length ${chunk.length}`);
+        console.error(`[Adapter] write called with chunk length ${chunk.length}`);
         this._data.push(chunk);
         return true;
       },
       end: function() {
-        console.log(`[Adapter] end called`);
+        console.error(`[Adapter] end called`);
         return this;
       },
       _listeners: {} as Record<string, Function[]>,
       on: function(event: string, listener: Function) {
-        console.log(`[Adapter] Adding listener for ${event}`);
+        console.error(`[Adapter] Adding listener for ${event}`);
         if (!this._listeners[event]) {
           this._listeners[event] = [];
         }
@@ -408,20 +408,20 @@ async function runHttpServer() {
     return new Response(
       new ReadableStream({
         start(controller) {
-          console.log("[SSE] Stream started");
+          console.error("[SSE] Stream started");
           
           // Add adapter method to forward data from the adapter to the stream
           const adapter = transport['res'] as any;
           const originalWrite = adapter.write;
           adapter.write = function(chunk: string) {
-            console.log(`[Stream Relay] Received chunk of length ${chunk.length}, forwarding to client`);
+            console.error(`[Stream Relay] Received chunk of length ${chunk.length}, forwarding to client`);
             controller.enqueue(chunk);
             return originalWrite.call(this, chunk);
           };
 
           // Set up transport event handlers
           transport.onmessage = (message) => {
-            console.log(`[SSE] Server message:`, message);
+            console.error(`[SSE] Server message:`, message);
             controller.enqueue(`data: ${JSON.stringify(message)}\n\n`);
           };
           
@@ -449,7 +449,7 @@ async function runHttpServer() {
           // Set up keep-alive ping
           const pingInterval = setInterval(() => {
             try {
-              console.log(`[SSE] Sending ping`);
+              console.error(`[SSE] Sending ping`);
               controller.enqueue(`event: ping\ndata: ${Date.now()}\n\n`);
             } catch (err) {
               console.error(`[SSE] Ping error:`, err);
@@ -459,7 +459,7 @@ async function runHttpServer() {
           
           // Handle client disconnect
           c.req.raw.signal.addEventListener('abort', () => {
-            console.log(`[SSE] Client disconnected, cleaning up session ${sessionId}`);
+            console.error(`[SSE] Client disconnected, cleaning up session ${sessionId}`);
             clearInterval(pingInterval);
             if (sessionId) {
               // Just remove the transport from our map
@@ -488,29 +488,31 @@ async function runHttpServer() {
     );
   });
   
-  console.log(`JsonResume MCP Server starting on port ${PORT}...`);
+  console.error(`JsonResume MCP Server starting on port ${PORT}...`);
   serve({
     fetch: app.fetch,
     port: Number(PORT)
   });
   
-  console.log(`JsonResume MCP Server running at http://localhost:${PORT}`);
-  console.log(`SSE endpoint available at http://localhost:${PORT}/sse`);
-  console.log(`To use in stdio mode, run: npx -y @jsonresume/mcp stdio`);
+  console.error(`JsonResume MCP Server running at http://localhost:${PORT}`);
+  console.error(`SSE endpoint available at http://localhost:${PORT}/sse`);
+  console.error(`stdio mode is the default: npx -y @jsonresume/mcp`);
 }
 
-// Determine which server mode to run based on command line arguments
+// stdio unless asked for HTTP: the README, Smithery and every MCP client
+// config launch it with no arguments (or with "stdio") and talk over stdio.
+// Logs go to stderr: in stdio mode stdout is the protocol stream.
 const args = process.argv.slice(2);
-const shouldRunStdio = args.includes('stdio');
+const shouldRunStdio = !args.includes('http');
 
 if (shouldRunStdio) {
   runStdioServer().catch((error) => {
-    console.log("Fatal error running stdio server:", error);
+    console.error("Fatal error running stdio server:", error);
     process.exit(1);
   });
 } else {
   runHttpServer().catch((error) => {
-    console.log("Fatal error running HTTP server:", error);
+    console.error("Fatal error running HTTP server:", error);
     process.exit(1);
   });
 }
